@@ -121,7 +121,7 @@
     const rect = journey.getBoundingClientRect();
     const travel = Math.max(journey.offsetHeight - stage.offsetHeight, 1);
     const progress = Math.min(1, Math.max(0, -rect.top / travel));
-    const phase = Math.min(1, Math.max(0, (progress - .02) / .95));
+    const phase = Math.min(1, Math.max(0, (progress - .08) / .84));
     target = reducedMotion.matches ? (phase < .5 ? 1 : count) : 1 + Math.round(phase * (count - 1));
     direction = Math.sign(target - displayed) || direction;
     prepareFrames();
