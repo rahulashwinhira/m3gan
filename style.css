@@ -16,7 +16,7 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: .32em; }
 .site-header { justify-content: space-between; border-bottom: 1px solid var(--line); }
 .wordmark { color: var(--ink); font-weight: 700; text-decoration: none; }
 .hero { display: grid; grid-template-columns: minmax(0, .94fr) minmax(0, 1fr); align-items: center; gap: clamp(1.5rem, 5vw, 6rem); padding-block: clamp(2.25rem, 7vw, 6rem); }
-h1 { font-size: clamp(3.6rem, 9.2vw, 9.25rem); font-weight: 850; letter-spacing: -.09em; line-height: .95; margin: 0 0 1.15rem; }
+h1 { font-size: clamp(3.6rem, 9.2vw, 9.25rem); font-weight: 850; letter-spacing: -.045em; line-height: .95; margin: 0 0 1.15rem; }
 .intro p { font-size: clamp(1.1rem, 1.8vw, 1.6rem); line-height: 1.45; max-width: 25ch; color: var(--muted); margin: 0; }
 .plinth { margin: 0; background: #d8d7d0; color: #292925; }
 .plinth img, .code { display: block; width: 100%; height: auto; }
