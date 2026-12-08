@@ -6,6 +6,10 @@
   const context = canvas.getContext('2d');
   if (!context) return;
 
+  // A visit starts on the printed figure instead of restoring an old scroll position.
+  if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
+  window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+
   const count = 101;
   const cache = new Map();
   const loading = new Set();
@@ -19,14 +23,18 @@
   let direction = 1;
   let lastStep = -Infinity;
   let scheduled = false;
+  let finishedAt = null;
+  let gateStartedAt = null;
 
-  function draw(frame) {
+  function draw(frame, time) {
     const image = cache.get(frame);
     if (!image) return false;
     context.clearRect(0, 0, canvas.width, canvas.height);
     context.drawImage(image, 0, 0, canvas.width, canvas.height);
     canvas.dataset.frame = String(frame);
     poster.hidden = true;
+    if (frame === count && drawn !== count) finishedAt = time;
+    else if (frame !== count) finishedAt = null;
     drawn = frame;
     return true;
   }
@@ -73,7 +81,7 @@
         schedule();
         pump();
       };
-      image.src = `assets/morph/frame_${String(frame).padStart(3, '0')}.webp?v=5`;
+      image.src = `assets/morph/frame_${String(frame).padStart(3, '0')}.webp?v=8`;
     }
   }
 
@@ -91,13 +99,13 @@
     if (reducedMotion.matches) {
       if (cache.has(target)) {
         displayed = target;
-        if (drawn !== displayed) draw(displayed);
+        if (drawn !== displayed) draw(displayed, time);
       }
       prepareFrames();
       return;
     }
 
-    if (drawn !== displayed && !draw(displayed)) {
+    if (drawn !== displayed && !draw(displayed, time)) {
       prepareFrames();
       return;
     }
@@ -109,7 +117,7 @@
       if (failed.has(next)) target = displayed;
       else if (cache.has(next)) {
         displayed = next;
-        draw(displayed);
+        draw(displayed, time);
         lastStep = time;
       }
     }
@@ -121,7 +129,25 @@
     const rect = journey.getBoundingClientRect();
     // The final two stage heights hold the finished figure without changing the morph speed.
     const travel = Math.max(journey.offsetHeight - stage.offsetHeight * 3, 1);
-    const progress = Math.min(1, Math.max(0, -rect.top / travel));
+    const endOfMorph = travel * .92;
+    const now = window.performance.now();
+    const finishedAndSeen = drawn === count && finishedAt !== null && now - finishedAt >= 600;
+    let offset = -rect.top;
+
+    // If a fast scroll reaches the story before the frames catch up, keep the
+    // stage in view until the transformation has played and the result is seen.
+    // A timeout and failed final frame keep a broken connection from trapping scroll.
+    if (offset > endOfMorph && !finishedAndSeen && !failed.has(count)) {
+      if (gateStartedAt === null) gateStartedAt = now;
+      if (now - gateStartedAt < 12000) {
+        window.scrollTo({ top: window.scrollY + rect.top + endOfMorph, behavior: 'instant' });
+        offset = endOfMorph;
+      }
+    } else if (offset < endOfMorph - stage.offsetHeight / 2) {
+      gateStartedAt = null;
+    }
+
+    const progress = Math.min(1, Math.max(0, offset / travel));
     const phase = Math.min(1, Math.max(0, (progress - .08) / .84));
     target = reducedMotion.matches ? (phase < .5 ? 1 : count) : 1 + Math.round(phase * (count - 1));
     direction = Math.sign(target - displayed) || direction;
