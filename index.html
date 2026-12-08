@@ -3,37 +3,55 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="M3GAN, a black-and-white 3D-print project for AI Stories.">
-  <meta name="theme-color" content="#171717">
+  <meta name="description" content="M3GAN, from a 3D-printed figure to a lifelike doll.">
+  <meta name="theme-color" content="#0b0b0b">
   <title>M3GAN · AI Stories</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=DM+Sans:wght@400;500;600&family=DM+Serif+Text:ital@0;1&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
 </head>
 <body>
   <header class="site-header">
-    <a href="./" class="wordmark">AI Stories</a>
+    <a href="./" class="site-header__name">AI Stories</a>
     <span>Fall Semester 26 to 27</span>
   </header>
+
   <main>
-    <section class="hero" aria-labelledby="project">
-      <div class="intro">
-        <h1 id="project">M3GAN</h1>
-        <p>A 3D-printed collectible inspired by the AI doll in <em>M3GAN</em>.</p>
+    <section class="journey" aria-label="M3GAN, from 3D print to lifelike figure">
+      <div class="stage">
+        <div class="figure" role="img" aria-label="A black-and-white 3D-printed M3GAN trophy transitions into a lifelike depiction of M3GAN as you scroll.">
+          <img class="figure__image figure__print" src="assets/printed-trophy.png" alt="" width="1050" height="1350" fetchpriority="high">
+          <img class="figure__image figure__lifelike" src="https://shop.blumhouse.com/cdn/shop/files/NBC-M3GAN-AG-7-MF1.jpg?v=1744912142" alt="" width="1000" height="1000" referrerpolicy="no-referrer">
+        </div>
+        <h1>M3GAN</h1>
+        <p class="scroll-prompt">Scroll to explore</p>
       </div>
-      <figure class="plinth">
-        <img src="assets/trophy.png" width="1050" height="1350" alt="Black-and-white M3GAN figure standing on the trophy base">
-        <figcaption>The black-and-white M3GAN trophy</figcaption>
-      </figure>
     </section>
-    <section class="details" aria-labelledby="design">
-      <div>
-        <h2 id="design">From screen to shelf</h2>
-        <p>M3GAN’s outfit lends itself to a monochrome print. White sets off the dress and tights, while black picks out details like the bow and shoes. The base follows the same palette, with white lettering sunk into the black pedestal.</p>
-        <p>The QR code is printed flush into the bottom. It leads to this page.</p>
-        <a href="https://www.cgtrader.com/free-3d-print-models/games-toys/toy/m3gan-megan-ai-doll-collectible-printable">View the original figure by fairblay96</a>
+
+    <article class="story" id="story">
+      <div class="story__inner">
+        <header class="story__header">
+          <p class="story__category">AI Stories</p>
+          <h2>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</h2>
+        </header>
+        <div class="story__body">
+          <p class="story__lead">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+          <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.</p>
+          <p>Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Curabitur pretium tincidunt lacus, ut laoreet dolore magna aliquam erat volutpat.</p>
+          <p>Integer vitae justo eget magna fermentum iaculis eu non diam. Quis ipsum suspendisse ultrices gravida dictum fusce ut placerat orci. Amet porttitor eget dolor morbi non arcu risus.</p>
+          <p>Maecenas sed enim ut sem viverra aliquet eget sit amet. Nunc consequat interdum varius sit amet mattis vulputate enim. Dignissim suspendisse in est ante in nibh mauris cursus.</p>
+        </div>
       </div>
-      <img class="code" src="assets/project-qr.png" width="592" height="592" alt="QR code for this project page">
-    </section>
+    </article>
   </main>
-  <footer>AI Stories <span aria-hidden="true">/</span>  Fall Semester 26 to 27</footer>
+
+  <footer class="site-footer">
+    <span>AI Stories</span>
+    <span>Fall Semester 26 to 27</span>
+    <a href="https://www.cgtrader.com/free-3d-print-models/games-toys/toy/m3gan-megan-ai-doll-collectible-printable">Original 3D model by fairblay96</a>
+    <a href="https://shop.blumhouse.com/products/m3gan-outdoor-standee">M3GAN image by Blumhouse</a>
+  </footer>
 </body>
 </html>
