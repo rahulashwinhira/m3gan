@@ -8,6 +8,9 @@ Edit `index.html` to change what visitors see. To send scans to a different
 website, replace the contents of `index.html` with a redirect and a clickable
 fallback. Substitute the same full destination URL in both places.
 
+The article text is in `index.html`. The scroll animation uses rendered 3D
+frames in `assets/morph`; `script.js` displays them as the visitor scrolls.
+
 ```html
 <!doctype html>
 <html lang="en">

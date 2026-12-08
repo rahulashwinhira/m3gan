@@ -1,6 +1,5 @@
 :root {
   color-scheme: dark light;
-  --life: 0;
   --paper: #f1f1ef;
   --ink: #101010;
   font-family: "DM Sans", Arial, sans-serif;
@@ -57,15 +56,8 @@ a:focus-visible { outline: 2px solid currentColor; outline-offset: .3em; }
   object-fit: contain;
   object-position: center bottom;
   filter: grayscale(1);
-  will-change: opacity;
 }
-.figure__print { opacity: calc(1 - var(--life)); filter: grayscale(1) drop-shadow(0 .6rem 1rem rgba(0,0,0,.16)); }
-.figure__lifelike {
-  opacity: var(--life);
-  mix-blend-mode: multiply;
-  transform-origin: center bottom;
-  transform: translateY(-6%) scale(1.15);
-}
+.figure__image[hidden] { display: none; }
 h1 {
   position: relative;
   z-index: 1;
@@ -145,5 +137,4 @@ h1 {
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .figure__image { will-change: auto; }
 }
