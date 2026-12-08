@@ -81,7 +81,7 @@
         schedule();
         pump();
       };
-      image.src = `assets/morph/frame_${String(frame).padStart(3, '0')}.webp?v=8`;
+      image.src = `assets/morph/frame_${String(frame).padStart(3, '0')}.webp?v=9`;
     }
   }
 
