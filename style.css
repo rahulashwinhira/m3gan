@@ -25,7 +25,12 @@ a:focus-visible { outline: 2px solid currentColor; outline-offset: .3em; }
   text-transform: uppercase;
 }
 .site-header__name { color: #111; text-decoration: none; }
-.journey { height: 700svh; min-height: 3000px; }
+.journey {
+  --stage-height: max(100svh, 540px);
+  --finished-hold: calc(var(--stage-height) + var(--stage-height));
+  height: calc(700svh + var(--finished-hold));
+  min-height: calc(3000px + var(--finished-hold));
+}
 .stage {
   position: sticky;
   top: 0;
@@ -33,7 +38,7 @@ a:focus-visible { outline: 2px solid currentColor; outline-offset: .3em; }
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  height: 100svh;
+  height: var(--stage-height);
   min-height: 540px;
   overflow: hidden;
   padding: 4.5rem 1.25rem clamp(1.2rem, 4vh, 2.6rem);
@@ -121,6 +126,7 @@ h1 {
 }
 @media (max-width: 760px) {
   .site-header { padding-block: 1.15rem; font-size: .65rem; }
+  .journey { --stage-height: max(100svh, 500px); }
   .stage { min-height: 500px; padding-top: 4rem; }
   .figure { width: min(110vw, 580px); }
   h1 { font-size: clamp(5rem, 20vw, 8rem); }
@@ -130,11 +136,12 @@ h1 {
   .story__body { padding-top: 0; }
 }
 @media (max-height: 600px) and (min-width: 761px) {
+  .journey { --stage-height: 100svh; }
   .stage { min-height: 0; padding-top: 3rem; padding-bottom: 1rem; }
   h1 { font-size: 4.4rem; }
   .scroll-prompt { margin-top: .7rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .journey { height: 200svh; min-height: 1000px; }
+  .journey { height: calc(200svh + var(--finished-hold)); min-height: calc(1000px + var(--finished-hold)); }
 }
