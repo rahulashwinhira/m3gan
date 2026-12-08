@@ -9,55 +9,112 @@
   const count = 101;
   const cache = new Map();
   const loading = new Set();
+  const attempts = new Map();
+  const failed = new Set();
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let queue = [];
-  let desired = 1;
+  let displayed = 1;
+  let target = 1;
+  let drawn = 0;
+  let direction = 1;
+  let lastStep = -Infinity;
   let scheduled = false;
 
   function draw(frame) {
     const image = cache.get(frame);
-    if (!image) return;
+    if (!image) return false;
     context.clearRect(0, 0, canvas.width, canvas.height);
     context.drawImage(image, 0, 0, canvas.width, canvas.height);
     canvas.dataset.frame = String(frame);
     poster.hidden = true;
+    drawn = frame;
+    return true;
   }
 
   function trimCache() {
-    while (cache.size > 10) {
+    while (cache.size > 12) {
       let farthest;
       for (const frame of cache.keys()) {
-        if (farthest === undefined || Math.abs(frame - desired) > Math.abs(farthest - desired)) farthest = frame;
+        if (frame === displayed || (reducedMotion.matches && frame === target)) continue;
+        if (farthest === undefined || Math.abs(frame - displayed) > Math.abs(farthest - displayed)) farthest = frame;
       }
+      if (farthest === undefined) break;
       cache.delete(farthest);
+    }
+  }
+
+  function schedule() {
+    if (!scheduled) {
+      scheduled = true;
+      window.requestAnimationFrame(animate);
     }
   }
 
   function pump() {
     while (loading.size < 5 && queue.length) {
       const frame = queue.shift();
-      if (cache.has(frame) || loading.has(frame)) continue;
+      if (cache.has(frame) || loading.has(frame) || failed.has(frame)) continue;
       loading.add(frame);
       const image = new Image();
       image.onload = () => {
         loading.delete(frame);
+        attempts.delete(frame);
         cache.set(frame, image);
         trimCache();
-        if (frame === desired) draw(frame);
+        schedule();
         pump();
       };
-      image.onerror = () => { loading.delete(frame); pump(); };
-      image.src = `assets/morph/frame_${String(frame).padStart(3, '0')}.webp?v=2`;
+      image.onerror = () => {
+        loading.delete(frame);
+        const tries = (attempts.get(frame) || 0) + 1;
+        attempts.set(frame, tries);
+        if (tries < 3) queue.unshift(frame);
+        else failed.add(frame);
+        schedule();
+        pump();
+      };
+      image.src = `assets/morph/frame_${String(frame).padStart(3, '0')}.webp?v=3`;
     }
   }
 
-  function requestFrame(frame) {
-    desired = frame;
-    draw(frame);
-    const nearby = [0, 1, -1, 2, -2, 4, -4, 7, -7];
-    queue = nearby.map(offset => frame + offset)
-      .filter(index => index >= 1 && index <= count && !cache.has(index) && !loading.has(index));
+  function prepareFrames() {
+    const wanted = reducedMotion.matches ? [target] : [displayed];
+    if (!reducedMotion.matches) {
+      for (let offset = 1; offset <= 11; offset++) wanted.push(displayed + direction * offset);
+    }
+    queue = wanted.filter(frame => frame >= 1 && frame <= count && !cache.has(frame) && !loading.has(frame) && !failed.has(frame));
     pump();
+  }
+
+  function animate(time) {
+    scheduled = false;
+    if (reducedMotion.matches) {
+      if (cache.has(target)) {
+        displayed = target;
+        if (drawn !== displayed) draw(displayed);
+      }
+      prepareFrames();
+      return;
+    }
+
+    if (drawn !== displayed && !draw(displayed)) {
+      prepareFrames();
+      return;
+    }
+
+    direction = Math.sign(target - displayed) || direction;
+    if (target !== displayed && time - lastStep >= 1000 / 60) {
+      let next = displayed + direction;
+      while (failed.has(next) && next !== target) next += direction;
+      if (failed.has(next)) target = displayed;
+      else if (cache.has(next)) {
+        displayed = next;
+        draw(displayed);
+        lastStep = time;
+      }
+    }
+    prepareFrames();
+    if (displayed !== target) schedule();
   }
 
   function renderProgress() {
@@ -65,20 +122,14 @@
     const travel = Math.max(journey.offsetHeight - stage.offsetHeight, 1);
     const progress = Math.min(1, Math.max(0, -rect.top / travel));
     const phase = Math.min(1, Math.max(0, (progress - .02) / .95));
-    const frame = reducedMotion.matches ? (phase < .5 ? 1 : count) : 1 + Math.round(phase * (count - 1));
-    requestFrame(frame);
-    scheduled = false;
+    target = reducedMotion.matches ? (phase < .5 ? 1 : count) : 1 + Math.round(phase * (count - 1));
+    direction = Math.sign(target - displayed) || direction;
+    prepareFrames();
+    schedule();
   }
 
-  function scheduleRender() {
-    if (!scheduled) {
-      scheduled = true;
-      window.requestAnimationFrame(renderProgress);
-    }
-  }
-
-  window.addEventListener('scroll', scheduleRender, { passive: true });
-  window.addEventListener('resize', scheduleRender);
-  reducedMotion.addEventListener('change', scheduleRender);
+  window.addEventListener('scroll', renderProgress, { passive: true });
+  window.addEventListener('resize', renderProgress);
+  reducedMotion.addEventListener('change', renderProgress);
   renderProgress();
 })();
