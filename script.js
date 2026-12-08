@@ -24,7 +24,7 @@
   }
 
   function trimCache() {
-    while (cache.size > 20) {
+    while (cache.size > 10) {
       let farthest;
       for (const frame of cache.keys()) {
         if (farthest === undefined || Math.abs(frame - desired) > Math.abs(farthest - desired)) farthest = frame;
@@ -47,7 +47,7 @@
         pump();
       };
       image.onerror = () => { loading.delete(frame); pump(); };
-      image.src = `assets/morph/frame_${String(frame).padStart(3, '0')}.webp`;
+      image.src = `assets/morph/frame_${String(frame).padStart(3, '0')}.webp?v=2`;
     }
   }
 

@@ -123,7 +123,7 @@ h1 {
   .site-header { padding-block: 1.15rem; font-size: .65rem; }
   .journey { height: 250svh; min-height: 1000px; }
   .stage { min-height: 500px; padding-top: 4rem; }
-  .figure { width: min(95vw, 520px); }
+  .figure { width: min(110vw, 580px); }
   h1 { font-size: clamp(5rem, 20vw, 8rem); }
   .scroll-prompt { margin-top: 1.3rem; }
   .story__inner { grid-template-columns: 1fr; gap: 2.5rem; }
