@@ -8,8 +8,8 @@
   const figureCue = document.querySelector('.figure__cue');
   const status = document.querySelector('#play-status');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const firstFrame = 'assets/morph/frame_001.webp?v=9';
-  const lastFrame = 'assets/morph/frame_101.webp?v=9';
+  const firstFrame = 'assets/morph/frame_001.webp?v=11';
+  const lastFrame = 'assets/morph/frame_101.webp?v=11';
   let state = 'idle';
   let stillIsFinal = false;
   let videoFailed = false;

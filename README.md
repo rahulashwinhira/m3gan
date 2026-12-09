@@ -13,6 +13,8 @@ Clicking or tapping the figure (or the play button) plays a short turn and
 transformation, independently of scrolling. Visitors can pause or replay it.
 The animation is `assets/m3gan-transformation.mp4`, rendered from the 3D frames
 in `assets/morph`. Reduced-motion visitors can switch between the two stills.
+The front of the animated base uses the same movie-style 3D lettering as the
+printable trophy.
 
 ```html
 <!doctype html>
