@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=DM+Sans:wght@400;500;600&family=DM+Serif+Text:ital@0;1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=10">
-  <script src="script.js?v=11" defer></script>
+  <link rel="stylesheet" href="style.css?v=12">
+  <script src="script.js?v=12" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -20,17 +20,18 @@
 
   <main>
     <section class="journey" aria-label="M3GAN, from 3D print to lifelike figure">
-      <div class="stage">
-        <button class="figure" id="figure-action" type="button" aria-label="Play the M3GAN transformation">
-          <video class="figure__image" id="morph" src="assets/m3gan-transformation.mp4?v=11" poster="assets/morph/frame_001.webp?v=11" width="1080" height="1440" preload="metadata" muted playsinline aria-hidden="true"></video>
+      <div class="stage" id="stage">
+        <div class="stage__rail" aria-hidden="true"></div>
+        <div class="figure" id="figure" role="img" aria-label="A 3D-printed M3GAN trophy turns and transforms into a lifelike M3GAN.">
+          <video class="figure__image" id="morph" src="assets/m3gan-transformation.mp4?v=12" poster="assets/morph/frame_001.webp?v=11" width="1080" height="1440" preload="auto" muted playsinline aria-hidden="true"></video>
           <img class="figure__image" id="still" src="assets/morph/frame_001.webp?v=11" alt="" width="1080" height="1440" hidden>
-          <span class="figure__cue" aria-hidden="true">▶</span>
-        </button>
+        </div>
         <h1>M3GAN</h1>
-        <button class="play-button" id="play-button" type="button">
-          <span class="play-button__icon" aria-hidden="true">▶</span>
-          <span id="play-label">Play transformation</span>
-        </button>
+        <div class="sequence" aria-hidden="true">
+          <span>PRINT</span>
+          <span class="sequence__track"><span class="sequence__progress" id="progress"></span></span>
+          <span>M3GAN</span>
+        </div>
         <p class="sr-only" id="play-status" role="status" aria-live="polite"></p>
       </div>
     </section>

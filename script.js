@@ -1,101 +1,107 @@
 (() => {
+  const stage = document.querySelector('#stage');
+  const figure = document.querySelector('#figure');
   const video = document.querySelector('#morph');
   const still = document.querySelector('#still');
-  const figure = document.querySelector('#figure-action');
-  const playButton = document.querySelector('#play-button');
-  const playLabel = document.querySelector('#play-label');
-  const playIcon = document.querySelector('.play-button__icon');
-  const figureCue = document.querySelector('.figure__cue');
+  const progress = document.querySelector('#progress');
   const status = document.querySelector('#play-status');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const firstFrame = 'assets/morph/frame_001.webp?v=11';
-  const lastFrame = 'assets/morph/frame_101.webp?v=11';
-  let state = 'idle';
-  let stillIsFinal = false;
-  let videoFailed = false;
+  const finalFrame = 'assets/morph/frame_101.webp?v=11';
+  const fallbackAnimation = 'assets/m3gan-autoplay.webp?v=12';
+  const fallbackDuration = 2424;
+  let mode = 'starting';
+  let animationFrame = 0;
+  let fallbackTimer = 0;
 
-  const controls = {
-    idle: ['Play transformation', 'Play the M3GAN transformation', '▶'],
-    loading: ['Pause', 'Pause the M3GAN transformation', 'Ⅱ'],
-    playing: ['Pause', 'Pause the M3GAN transformation', 'Ⅱ'],
-    paused: ['Continue transformation', 'Continue the M3GAN transformation', '▶'],
-    ended: ['Replay transformation', 'Replay the M3GAN transformation', '↺'],
-    stillInitial: ['Show M3GAN', 'Show the lifelike M3GAN image', '▶'],
-    stillFinal: ['Show the trophy', 'Show the printed M3GAN trophy', '↺']
-  };
-
-  function setState(next, announcement = '') {
-    state = next;
-    const [label, figureLabel, icon] = controls[next];
-    playLabel.textContent = label;
-    figure.setAttribute('aria-label', figureLabel);
-    playIcon.textContent = icon;
-    figureCue.textContent = icon;
-    figure.classList.toggle('is-playing', next === 'playing' || next === 'loading');
-    status.textContent = announcement;
+  function setProgress(value) {
+    const bounded = Math.min(1, Math.max(0, value));
+    progress.style.transform = `scaleX(${bounded})`;
   }
 
-  function showStill(final) {
+  function complete() {
+    if (mode === 'finished') return;
+    mode = 'finished';
+    window.cancelAnimationFrame(animationFrame);
+    window.clearTimeout(fallbackTimer);
+    stage.classList.remove('is-transforming');
+    setProgress(1);
+    figure.setAttribute('aria-label', 'Lifelike M3GAN on the trophy base.');
+    status.textContent = 'Transformation complete.';
+  }
+
+  function showFinalStill() {
+    mode = 'still';
+    window.cancelAnimationFrame(animationFrame);
+    window.clearTimeout(fallbackTimer);
     video.pause();
-    stillIsFinal = final;
-    still.src = final ? lastFrame : firstFrame;
     video.hidden = true;
+    still.onload = null;
+    still.onerror = null;
+    still.src = finalFrame;
     still.hidden = false;
-    setState(final ? 'stillFinal' : 'stillInitial');
+    complete();
   }
 
-  function activate() {
-    if (reducedMotion.matches || videoFailed) {
-      const currentlyFinal = state === 'ended' || (state === 'stillFinal' && stillIsFinal);
-      showStill(!currentlyFinal);
-      return;
+  function trackVideo() {
+    if (mode !== 'video') return;
+    if (Number.isFinite(video.duration) && video.duration > 0) {
+      setProgress(video.currentTime / video.duration);
     }
-
-    if (state === 'playing' || state === 'loading') {
-      video.pause();
-      setState('paused');
-      return;
-    }
-
-    if (video.ended || state === 'ended' || (state === 'stillFinal' && stillIsFinal)) {
-      video.currentTime = 0;
-    }
-    still.hidden = true;
-    video.hidden = false;
-    setState('loading');
-    const request = video.play();
-    if (request && typeof request.catch === 'function') {
-      request.catch(() => {
-        if (state === 'loading') {
-          setState('paused', 'The animation could not start. Try playing it again.');
-        }
-      });
-    }
+    if (!video.paused && !video.ended) animationFrame = window.requestAnimationFrame(trackVideo);
   }
 
-  figure.addEventListener('click', activate);
-  playButton.addEventListener('click', activate);
-  video.addEventListener('playing', () => setState('playing'));
-  video.addEventListener('ended', () => setState('ended', 'Transformation complete.'));
-  video.addEventListener('pause', () => {
-    if (!video.ended && (state === 'playing' || state === 'loading')) setState('paused');
+  function startVideoMotion() {
+    if (mode !== 'starting' || reducedMotion.matches) return;
+    mode = 'video';
+    stage.classList.add('is-transforming');
+    trackVideo();
+  }
+
+  function startFallback() {
+    if (reducedMotion.matches) return showFinalStill();
+    if (mode === 'fallback' || mode === 'still' || mode === 'finished') return;
+    mode = 'fallback';
+    video.pause();
+    window.cancelAnimationFrame(animationFrame);
+    stage.classList.remove('is-transforming');
+    still.onload = () => {
+      if (mode !== 'fallback') return;
+      video.hidden = true;
+      still.hidden = false;
+      stage.classList.add('is-transforming');
+      const started = window.performance.now();
+      function trackFallback() {
+        if (mode !== 'fallback') return;
+        setProgress((window.performance.now() - started) / fallbackDuration);
+        animationFrame = window.requestAnimationFrame(trackFallback);
+      }
+      trackFallback();
+      fallbackTimer = window.setTimeout(complete, fallbackDuration);
+    };
+    still.onerror = showFinalStill;
+    still.src = fallbackAnimation;
+  }
+
+  video.addEventListener('playing', startVideoMotion);
+  video.addEventListener('ended', () => {
+    if (mode === 'video') complete();
   });
-  video.addEventListener('error', () => {
-    videoFailed = true;
-    showStill(false);
-    status.textContent = 'The animation could not load. You can still view the final image.';
-  });
+  video.addEventListener('error', startFallback);
   function onMotionChange() {
-    if (reducedMotion.matches) {
-      showStill(state === 'ended' || stillIsFinal);
-    } else if (!videoFailed && video.hidden) {
-      setState(stillIsFinal ? 'ended' : 'idle');
-    } else if (!videoFailed && video.paused && !video.ended) {
-      setState(video.currentTime > 0 ? 'paused' : 'idle');
-    }
+    if (reducedMotion.matches) showFinalStill();
   }
   if (reducedMotion.addEventListener) reducedMotion.addEventListener('change', onMotionChange);
   else reducedMotion.addListener(onMotionChange);
 
-  setState(reducedMotion.matches ? 'stillInitial' : 'idle');
+  if (reducedMotion.matches) {
+    showFinalStill();
+  } else {
+    video.muted = true;
+    try {
+      const request = video.play();
+      if (request && typeof request.then === 'function') request.then(startVideoMotion).catch(startFallback);
+    } catch (_) {
+      startFallback();
+    }
+  }
 })();

@@ -7,7 +7,7 @@
 * { box-sizing: border-box; }
 body { margin: 0; color: var(--paper); background: #0b0b0b; }
 a { color: inherit; text-underline-offset: .25em; }
-a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline-offset: .3em; }
+a:focus-visible { outline: 2px solid currentColor; outline-offset: .3em; }
 .site-header {
   position: absolute;
   inset: 0 0 auto;
@@ -28,6 +28,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
   min-height: 100svh;
 }
 .stage {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -36,22 +38,37 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
   min-height: 540px;
   overflow: hidden;
   padding: 4.5rem 1.25rem clamp(1.2rem, 4vh, 2.6rem);
-  background: #fff;
+  background: #fbfbfb;
   color: #111;
 }
+.stage__rail {
+  position: absolute;
+  inset: 47% clamp(1.25rem, 6vw, 5rem) auto;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.stage__rail::before, .stage__rail::after {
+  content: "";
+  width: clamp(1.5rem, 17vw, 14rem);
+  height: 1px;
+  background: #a5a5a1;
+  transform: scaleX(0);
+}
+.stage__rail::before { transform-origin: left; }
+.stage__rail::after { transform-origin: right; }
+.stage.is-transforming .stage__rail::before,
+.stage.is-transforming .stage__rail::after { animation: rail-sweep 2.4s ease-in-out both; }
 .figure {
   position: relative;
+  z-index: 1;
   flex: 1 1 auto;
   width: min(88vw, 580px);
   min-height: 0;
   max-height: 72vh;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: #111;
-  cursor: pointer;
-  touch-action: manipulation;
+  transform-origin: 50% 90%;
 }
+.stage.is-transforming .figure { animation: figure-approach 2.4s ease-in-out both; }
 .figure__image {
   position: absolute;
   inset: 0;
@@ -63,24 +80,15 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
   filter: grayscale(1);
 }
 .figure__image[hidden] { display: none; }
-.figure__cue {
-  position: absolute;
-  right: 8%;
-  bottom: 7%;
-  display: grid;
-  width: 3rem;
-  height: 3rem;
-  place-items: center;
-  padding-left: .16em;
-  border-radius: 50%;
-  background: #111;
-  color: white;
-  font-size: .8rem;
-  box-shadow: 0 4px 20px #0002;
-  transition: opacity .2s ease, transform .2s ease;
+@keyframes figure-approach {
+  0%, 100% { transform: translateY(0) scale(1); }
+  35% { transform: translateY(-1%) scale(1.08); }
+  72% { transform: translateY(-.6%) scale(1.06); }
 }
-.figure:hover .figure__cue { transform: scale(1.06); }
-.figure.is-playing .figure__cue { opacity: 0; }
+@keyframes rail-sweep {
+  0%, 100% { transform: scaleX(0); }
+  30%, 70% { transform: scaleX(1); }
+}
 h1 {
   position: relative;
   z-index: 1;
@@ -91,26 +99,18 @@ h1 {
   line-height: .75;
   letter-spacing: -.035em;
 }
-.play-button {
+.sequence {
   display: inline-flex;
   align-items: center;
-  gap: .65rem;
+  gap: .8rem;
   margin: 1.7rem 0 0;
-  padding: .72rem 1.05rem;
-  border: 1px solid #222;
-  border-radius: 999px;
-  background: #fff;
-  color: #111;
-  font: inherit;
-  font-size: .72rem;
+  color: #555;
+  font-size: .67rem;
   font-weight: 600;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  cursor: pointer;
-  touch-action: manipulation;
+  letter-spacing: .16em;
 }
-.play-button:hover { background: #111; color: white; }
-.play-button__icon { font-size: .68rem; line-height: 1; }
+.sequence__track { display: block; width: clamp(3rem, 9vw, 6rem); height: 1px; background: #d2d2ce; }
+.sequence__progress { display: block; width: 100%; height: 100%; background: #111; transform: scaleX(0); transform-origin: left; }
 .sr-only {
   position: absolute;
   width: 1px;
@@ -170,7 +170,7 @@ h1 {
   .stage { height: max(100svh, 500px); min-height: 500px; padding-top: 4rem; }
   .figure { width: min(110vw, 580px); }
   h1 { font-size: clamp(5rem, 20vw, 8rem); }
-  .play-button { margin-top: 1.3rem; }
+  .sequence { margin-top: 1.3rem; }
   .story__inner { grid-template-columns: 1fr; gap: 2.5rem; }
   .story h2 { max-width: 13ch; }
   .story__body { padding-top: 0; }
@@ -178,9 +178,10 @@ h1 {
 @media (max-height: 600px) and (min-width: 761px) {
   .stage { height: 100svh; min-height: 0; padding-top: 3rem; padding-bottom: 1rem; }
   h1 { font-size: 4.4rem; }
-  .play-button { margin-top: .7rem; }
+  .sequence { margin-top: .7rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .figure__cue { transition: none; }
-  .figure:hover .figure__cue { transform: none; }
+  .stage.is-transforming .figure,
+  .stage.is-transforming .stage__rail::before,
+  .stage.is-transforming .stage__rail::after { animation: none; }
 }
