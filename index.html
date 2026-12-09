@@ -9,15 +9,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=DM+Sans:wght@400;500;600&family=DM+Serif+Text:ital@0;1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=12">
-  <script src="script.js?v=12" defer></script>
+  <link rel="stylesheet" href="style.css?v=13">
+  <script src="script.js?v=13" defer></script>
 </head>
 <body>
-  <header class="site-header">
-    <a href="./" class="site-header__name">AI Stories</a>
-    <span>Fall '26</span>
-  </header>
-
   <main>
     <section class="journey" aria-label="M3GAN, from 3D print to lifelike figure">
       <div class="stage" id="stage">
@@ -27,11 +22,7 @@
           <img class="figure__image" id="still" src="assets/morph/frame_001.webp?v=11" alt="" width="1080" height="1440" hidden>
         </div>
         <h1>M3GAN</h1>
-        <div class="sequence" aria-hidden="true">
-          <span>PRINT</span>
-          <span class="sequence__track"><span class="sequence__progress" id="progress"></span></span>
-          <span>M3GAN</span>
-        </div>
+        <a class="scroll-cue" href="#story"><span>Scroll to explore</span><span class="scroll-cue__arrow" aria-hidden="true">↓</span></a>
         <p class="sr-only" id="play-status" role="status" aria-live="polite"></p>
       </div>
     </section>
