@@ -9,16 +9,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=DM+Sans:wght@400;500;600&family=DM+Serif+Text:ital@0;1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=14">
-  <script src="script.js?v=13" defer></script>
+  <link rel="stylesheet" href="style.css?v=15">
+  <script src="script.js?v=15" defer></script>
 </head>
 <body>
   <main>
     <section class="journey" aria-label="M3GAN, from 3D print to lifelike figure">
       <div class="stage" id="stage">
         <div class="figure" id="figure" role="img" aria-label="A 3D-printed M3GAN trophy turns and transforms into a lifelike M3GAN.">
-          <video class="figure__image" id="morph" src="assets/m3gan-transformation.mp4?v=12" poster="assets/morph/frame_001.webp?v=11" width="1080" height="1440" preload="auto" muted playsinline aria-hidden="true"></video>
-          <img class="figure__image" id="still" src="assets/morph/frame_001.webp?v=11" alt="" width="1080" height="1440" hidden>
+          <img class="figure__image" id="still" src="assets/morph/frame_001.webp?v=11" alt="" width="1080" height="1440">
+          <img class="figure__image" id="animation" alt="" width="1080" height="1440" hidden>
+          <video class="figure__image figure__video" id="morph" src="assets/m3gan-transformation.mp4?v=12" width="1080" height="1440" preload="none" muted playsinline aria-hidden="true" hidden></video>
         </div>
         <h1>M3GAN</h1>
         <a class="scroll-cue" href="#story"><span>Scroll to explore</span><span class="scroll-cue__arrow" aria-hidden="true">↓</span></a>

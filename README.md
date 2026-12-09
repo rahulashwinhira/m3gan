@@ -10,8 +10,8 @@ fallback. Substitute the same full destination URL in both places.
 
 The article text is in `index.html`. The hero starts with the printed trophy
 and automatically plays a short turn and transformation, independently of
-scrolling. The animation is `assets/m3gan-transformation.mp4`, rendered from
-the 3D frames in `assets/morph`; an animated WebP is the autoplay fallback.
+scrolling. The animation is the transparent `assets/m3gan-autoplay.webp`,
+rendered from the 3D frames in `assets/morph`; an MP4 is the fallback.
 Reduced-motion visitors see the final still without motion.
 The front of the animated base uses the same movie-style 3D lettering as the
 printable trophy.

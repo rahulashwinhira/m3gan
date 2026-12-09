@@ -3,78 +3,102 @@
   const figure = document.querySelector('#figure');
   const video = document.querySelector('#morph');
   const still = document.querySelector('#still');
+  const animation = document.querySelector('#animation');
   const status = document.querySelector('#play-status');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const finalFrame = 'assets/morph/frame_101.webp?v=11';
-  const fallbackAnimation = 'assets/m3gan-autoplay.webp?v=12';
-  const fallbackDuration = 2424;
-  let mode = 'starting';
-  let fallbackTimer = 0;
+  const animationSource = 'assets/m3gan-autoplay.webp?v=15';
+  const animationDuration = 2424;
+  let mode = 'loading-animation';
+  let animationTimer = 0;
 
   function complete() {
     if (mode === 'finished') return;
+    const replaceWithStill = mode === 'animation' || mode === 'video';
     mode = 'finished';
-    window.clearTimeout(fallbackTimer);
+    window.clearTimeout(animationTimer);
     stage.classList.remove('is-transforming');
     figure.setAttribute('aria-label', 'Lifelike M3GAN on the trophy base.');
     status.textContent = 'Transformation complete.';
+    if (replaceWithStill) {
+      still.onload = () => {
+        if (mode !== 'finished') return;
+        still.hidden = false;
+        animation.hidden = true;
+        animation.onload = null;
+        animation.onerror = null;
+        animation.removeAttribute('src');
+        video.hidden = true;
+        still.onload = null;
+      };
+      still.src = finalFrame;
+    }
   }
 
   function showFinalStill() {
     mode = 'still';
-    window.clearTimeout(fallbackTimer);
+    window.clearTimeout(animationTimer);
     video.pause();
     video.hidden = true;
+    animation.hidden = true;
+    animation.onload = null;
+    animation.onerror = null;
+    animation.removeAttribute('src');
     still.onload = null;
-    still.onerror = null;
     still.src = finalFrame;
     still.hidden = false;
     complete();
   }
 
   function startVideoMotion() {
-    if (mode !== 'starting' || reducedMotion.matches) return;
+    if (mode !== 'starting-video' || reducedMotion.matches) return;
     mode = 'video';
+    still.hidden = true;
+    video.hidden = false;
     stage.classList.add('is-transforming');
   }
 
-  function startFallback() {
+  function startVideoFallback() {
+    if (mode !== 'loading-animation') return;
     if (reducedMotion.matches) return showFinalStill();
-    if (mode === 'fallback' || mode === 'still' || mode === 'finished') return;
-    mode = 'fallback';
-    video.pause();
-    stage.classList.remove('is-transforming');
-    still.onload = () => {
-      if (mode !== 'fallback') return;
-      video.hidden = true;
-      still.hidden = false;
-      stage.classList.add('is-transforming');
-      fallbackTimer = window.setTimeout(complete, fallbackDuration);
-    };
-    still.onerror = showFinalStill;
-    still.src = fallbackAnimation;
+    mode = 'starting-video';
+    animation.hidden = true;
+    video.muted = true;
+    try {
+      const request = video.play();
+      if (request && typeof request.then === 'function') {
+        request.then(startVideoMotion).catch(() => {
+          if (mode === 'starting-video' || mode === 'video') showFinalStill();
+        });
+      }
+    } catch (_) {
+      showFinalStill();
+    }
   }
 
+  animation.onload = () => {
+    if (mode !== 'loading-animation') return;
+    if (reducedMotion.matches) return showFinalStill();
+    mode = 'animation';
+    still.hidden = true;
+    animation.hidden = false;
+    stage.classList.add('is-transforming');
+    animationTimer = window.setTimeout(complete, animationDuration);
+  };
+  animation.onerror = startVideoFallback;
   video.addEventListener('playing', startVideoMotion);
   video.addEventListener('ended', () => {
     if (mode === 'video') complete();
   });
-  video.addEventListener('error', startFallback);
+  video.addEventListener('error', () => {
+    if (mode === 'starting-video' || mode === 'video') showFinalStill();
+  });
   function onMotionChange() {
     if (reducedMotion.matches) showFinalStill();
   }
   if (reducedMotion.addEventListener) reducedMotion.addEventListener('change', onMotionChange);
   else reducedMotion.addListener(onMotionChange);
 
-  if (reducedMotion.matches) {
-    showFinalStill();
-  } else {
-    video.muted = true;
-    try {
-      const request = video.play();
-      if (request && typeof request.then === 'function') request.then(startVideoMotion).catch(startFallback);
-    } catch (_) {
-      startFallback();
-    }
-  }
+  if (reducedMotion.matches) showFinalStill();
+  else animation.src = animationSource;
 })();

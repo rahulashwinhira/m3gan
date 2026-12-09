@@ -46,6 +46,10 @@ a:focus-visible { outline: 2px solid currentColor; outline-offset: .3em; }
   filter: grayscale(1);
 }
 .figure__image[hidden] { display: none; }
+.figure__video {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+}
 @keyframes figure-approach {
   0%, 100% { transform: translateY(0) scale(1); }
   35% { transform: translateY(-1%) scale(1.08); }
