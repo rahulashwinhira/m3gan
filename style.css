@@ -5,10 +5,9 @@
   font-family: "DM Sans", Arial, sans-serif;
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
 body { margin: 0; color: var(--paper); background: #0b0b0b; }
 a { color: inherit; text-underline-offset: .25em; }
-a:focus-visible { outline: 2px solid currentColor; outline-offset: .3em; }
+a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline-offset: .3em; }
 .site-header {
   position: absolute;
   inset: 0 0 auto;
@@ -26,19 +25,14 @@ a:focus-visible { outline: 2px solid currentColor; outline-offset: .3em; }
 }
 .site-header__name { color: #111; text-decoration: none; }
 .journey {
-  --stage-height: max(100svh, 540px);
-  --finished-hold: calc(var(--stage-height) + var(--stage-height));
-  height: calc(700svh + var(--finished-hold));
-  min-height: calc(3000px + var(--finished-hold));
+  min-height: 100svh;
 }
 .stage {
-  position: sticky;
-  top: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  height: var(--stage-height);
+  height: max(100svh, 540px);
   min-height: 540px;
   overflow: hidden;
   padding: 4.5rem 1.25rem clamp(1.2rem, 4vh, 2.6rem);
@@ -51,6 +45,12 @@ a:focus-visible { outline: 2px solid currentColor; outline-offset: .3em; }
   width: min(88vw, 580px);
   min-height: 0;
   max-height: 72vh;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #111;
+  cursor: pointer;
+  touch-action: manipulation;
 }
 .figure__image {
   position: absolute;
@@ -63,6 +63,24 @@ a:focus-visible { outline: 2px solid currentColor; outline-offset: .3em; }
   filter: grayscale(1);
 }
 .figure__image[hidden] { display: none; }
+.figure__cue {
+  position: absolute;
+  right: 8%;
+  bottom: 7%;
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  padding-left: .16em;
+  border-radius: 50%;
+  background: #111;
+  color: white;
+  font-size: .8rem;
+  box-shadow: 0 4px 20px #0002;
+  transition: opacity .2s ease, transform .2s ease;
+}
+.figure:hover .figure__cue { transform: scale(1.06); }
+.figure.is-playing .figure__cue { opacity: 0; }
 h1 {
   position: relative;
   z-index: 1;
@@ -73,13 +91,36 @@ h1 {
   line-height: .75;
   letter-spacing: -.035em;
 }
-.scroll-prompt {
+.play-button {
+  display: inline-flex;
+  align-items: center;
+  gap: .65rem;
   margin: 1.7rem 0 0;
-  color: #555;
+  padding: .72rem 1.05rem;
+  border: 1px solid #222;
+  border-radius: 999px;
+  background: #fff;
+  color: #111;
+  font: inherit;
   font-size: .72rem;
   font-weight: 600;
-  letter-spacing: .16em;
+  letter-spacing: .12em;
   text-transform: uppercase;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.play-button:hover { background: #111; color: white; }
+.play-button__icon { font-size: .68rem; line-height: 1; }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 .story { position: relative; background: #111; color: var(--paper); }
 .story__inner {
@@ -126,22 +167,20 @@ h1 {
 }
 @media (max-width: 760px) {
   .site-header { padding-block: 1.15rem; font-size: .65rem; }
-  .journey { --stage-height: max(100svh, 500px); }
-  .stage { min-height: 500px; padding-top: 4rem; }
+  .stage { height: max(100svh, 500px); min-height: 500px; padding-top: 4rem; }
   .figure { width: min(110vw, 580px); }
   h1 { font-size: clamp(5rem, 20vw, 8rem); }
-  .scroll-prompt { margin-top: 1.3rem; }
+  .play-button { margin-top: 1.3rem; }
   .story__inner { grid-template-columns: 1fr; gap: 2.5rem; }
   .story h2 { max-width: 13ch; }
   .story__body { padding-top: 0; }
 }
 @media (max-height: 600px) and (min-width: 761px) {
-  .journey { --stage-height: 100svh; }
-  .stage { min-height: 0; padding-top: 3rem; padding-bottom: 1rem; }
+  .stage { height: 100svh; min-height: 0; padding-top: 3rem; padding-bottom: 1rem; }
   h1 { font-size: 4.4rem; }
-  .scroll-prompt { margin-top: .7rem; }
+  .play-button { margin-top: .7rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .journey { height: calc(200svh + var(--finished-hold)); min-height: calc(1000px + var(--finished-hold)); }
+  .figure__cue { transition: none; }
+  .figure:hover .figure__cue { transform: none; }
 }

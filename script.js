@@ -1,162 +1,101 @@
 (() => {
-  const journey = document.querySelector('.journey');
-  const stage = document.querySelector('.stage');
-  const canvas = document.querySelector('#morph');
-  const poster = document.querySelector('#poster');
-  const context = canvas.getContext('2d');
-  if (!context) return;
-
-  // A visit starts on the printed figure instead of restoring an old scroll position.
-  if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
-  window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-
-  const count = 101;
-  const cache = new Map();
-  const loading = new Set();
-  const attempts = new Map();
-  const failed = new Set();
+  const video = document.querySelector('#morph');
+  const still = document.querySelector('#still');
+  const figure = document.querySelector('#figure-action');
+  const playButton = document.querySelector('#play-button');
+  const playLabel = document.querySelector('#play-label');
+  const playIcon = document.querySelector('.play-button__icon');
+  const figureCue = document.querySelector('.figure__cue');
+  const status = document.querySelector('#play-status');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let queue = [];
-  let displayed = 1;
-  let target = 1;
-  let drawn = 0;
-  let direction = 1;
-  let lastStep = -Infinity;
-  let scheduled = false;
-  let finishedAt = null;
-  let gateStartedAt = null;
+  const firstFrame = 'assets/morph/frame_001.webp?v=9';
+  const lastFrame = 'assets/morph/frame_101.webp?v=9';
+  let state = 'idle';
+  let stillIsFinal = false;
+  let videoFailed = false;
 
-  function draw(frame, time) {
-    const image = cache.get(frame);
-    if (!image) return false;
-    context.clearRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(image, 0, 0, canvas.width, canvas.height);
-    canvas.dataset.frame = String(frame);
-    poster.hidden = true;
-    if (frame === count && drawn !== count) finishedAt = time;
-    else if (frame !== count) finishedAt = null;
-    drawn = frame;
-    return true;
+  const controls = {
+    idle: ['Play transformation', 'Play the M3GAN transformation', '▶'],
+    loading: ['Pause', 'Pause the M3GAN transformation', 'Ⅱ'],
+    playing: ['Pause', 'Pause the M3GAN transformation', 'Ⅱ'],
+    paused: ['Continue transformation', 'Continue the M3GAN transformation', '▶'],
+    ended: ['Replay transformation', 'Replay the M3GAN transformation', '↺'],
+    stillInitial: ['Show M3GAN', 'Show the lifelike M3GAN image', '▶'],
+    stillFinal: ['Show the trophy', 'Show the printed M3GAN trophy', '↺']
+  };
+
+  function setState(next, announcement = '') {
+    state = next;
+    const [label, figureLabel, icon] = controls[next];
+    playLabel.textContent = label;
+    figure.setAttribute('aria-label', figureLabel);
+    playIcon.textContent = icon;
+    figureCue.textContent = icon;
+    figure.classList.toggle('is-playing', next === 'playing' || next === 'loading');
+    status.textContent = announcement;
   }
 
-  function trimCache() {
-    while (cache.size > 12) {
-      let farthest;
-      for (const frame of cache.keys()) {
-        if (frame === displayed || (reducedMotion.matches && frame === target)) continue;
-        if (farthest === undefined || Math.abs(frame - displayed) > Math.abs(farthest - displayed)) farthest = frame;
-      }
-      if (farthest === undefined) break;
-      cache.delete(farthest);
+  function showStill(final) {
+    video.pause();
+    stillIsFinal = final;
+    still.src = final ? lastFrame : firstFrame;
+    video.hidden = true;
+    still.hidden = false;
+    setState(final ? 'stillFinal' : 'stillInitial');
+  }
+
+  function activate() {
+    if (reducedMotion.matches || videoFailed) {
+      const currentlyFinal = state === 'ended' || (state === 'stillFinal' && stillIsFinal);
+      showStill(!currentlyFinal);
+      return;
+    }
+
+    if (state === 'playing' || state === 'loading') {
+      video.pause();
+      setState('paused');
+      return;
+    }
+
+    if (video.ended || state === 'ended' || (state === 'stillFinal' && stillIsFinal)) {
+      video.currentTime = 0;
+    }
+    still.hidden = true;
+    video.hidden = false;
+    setState('loading');
+    const request = video.play();
+    if (request && typeof request.catch === 'function') {
+      request.catch(() => {
+        if (state === 'loading') {
+          setState('paused', 'The animation could not start. Try playing it again.');
+        }
+      });
     }
   }
 
-  function schedule() {
-    if (!scheduled) {
-      scheduled = true;
-      window.requestAnimationFrame(animate);
-    }
-  }
-
-  function pump() {
-    while (loading.size < 5 && queue.length) {
-      const frame = queue.shift();
-      if (cache.has(frame) || loading.has(frame) || failed.has(frame)) continue;
-      loading.add(frame);
-      const image = new Image();
-      image.onload = () => {
-        loading.delete(frame);
-        attempts.delete(frame);
-        cache.set(frame, image);
-        trimCache();
-        schedule();
-        pump();
-      };
-      image.onerror = () => {
-        loading.delete(frame);
-        const tries = (attempts.get(frame) || 0) + 1;
-        attempts.set(frame, tries);
-        if (tries < 3) queue.unshift(frame);
-        else failed.add(frame);
-        schedule();
-        pump();
-      };
-      image.src = `assets/morph/frame_${String(frame).padStart(3, '0')}.webp?v=9`;
-    }
-  }
-
-  function prepareFrames() {
-    const wanted = reducedMotion.matches ? [target] : [displayed];
-    if (!reducedMotion.matches) {
-      for (let offset = 1; offset <= 11; offset++) wanted.push(displayed + direction * offset);
-    }
-    queue = wanted.filter(frame => frame >= 1 && frame <= count && !cache.has(frame) && !loading.has(frame) && !failed.has(frame));
-    pump();
-  }
-
-  function animate(time) {
-    scheduled = false;
+  figure.addEventListener('click', activate);
+  playButton.addEventListener('click', activate);
+  video.addEventListener('playing', () => setState('playing'));
+  video.addEventListener('ended', () => setState('ended', 'Transformation complete.'));
+  video.addEventListener('pause', () => {
+    if (!video.ended && (state === 'playing' || state === 'loading')) setState('paused');
+  });
+  video.addEventListener('error', () => {
+    videoFailed = true;
+    showStill(false);
+    status.textContent = 'The animation could not load. You can still view the final image.';
+  });
+  function onMotionChange() {
     if (reducedMotion.matches) {
-      if (cache.has(target)) {
-        displayed = target;
-        if (drawn !== displayed) draw(displayed, time);
-      }
-      prepareFrames();
-      return;
+      showStill(state === 'ended' || stillIsFinal);
+    } else if (!videoFailed && video.hidden) {
+      setState(stillIsFinal ? 'ended' : 'idle');
+    } else if (!videoFailed && video.paused && !video.ended) {
+      setState(video.currentTime > 0 ? 'paused' : 'idle');
     }
-
-    if (drawn !== displayed && !draw(displayed, time)) {
-      prepareFrames();
-      return;
-    }
-
-    direction = Math.sign(target - displayed) || direction;
-    if (target !== displayed && time - lastStep >= 1000 / 60) {
-      let next = displayed + direction;
-      while (failed.has(next) && next !== target) next += direction;
-      if (failed.has(next)) target = displayed;
-      else if (cache.has(next)) {
-        displayed = next;
-        draw(displayed, time);
-        lastStep = time;
-      }
-    }
-    prepareFrames();
-    if (displayed !== target) schedule();
   }
+  if (reducedMotion.addEventListener) reducedMotion.addEventListener('change', onMotionChange);
+  else reducedMotion.addListener(onMotionChange);
 
-  function renderProgress() {
-    const rect = journey.getBoundingClientRect();
-    // The final two stage heights hold the finished figure without changing the morph speed.
-    const travel = Math.max(journey.offsetHeight - stage.offsetHeight * 3, 1);
-    const endOfMorph = travel * .92;
-    const now = window.performance.now();
-    const finishedAndSeen = drawn === count && finishedAt !== null && now - finishedAt >= 600;
-    let offset = -rect.top;
-
-    // If a fast scroll reaches the story before the frames catch up, keep the
-    // stage in view until the transformation has played and the result is seen.
-    // A timeout and failed final frame keep a broken connection from trapping scroll.
-    if (offset > endOfMorph && !finishedAndSeen && !failed.has(count)) {
-      if (gateStartedAt === null) gateStartedAt = now;
-      if (now - gateStartedAt < 12000) {
-        window.scrollTo({ top: window.scrollY + rect.top + endOfMorph, behavior: 'instant' });
-        offset = endOfMorph;
-      }
-    } else if (offset < endOfMorph - stage.offsetHeight / 2) {
-      gateStartedAt = null;
-    }
-
-    const progress = Math.min(1, Math.max(0, offset / travel));
-    const phase = Math.min(1, Math.max(0, (progress - .08) / .84));
-    target = reducedMotion.matches ? (phase < .5 ? 1 : count) : 1 + Math.round(phase * (count - 1));
-    direction = Math.sign(target - displayed) || direction;
-    prepareFrames();
-    schedule();
-  }
-
-  window.addEventListener('scroll', renderProgress, { passive: true });
-  window.addEventListener('resize', renderProgress);
-  reducedMotion.addEventListener('change', renderProgress);
-  renderProgress();
+  setState(reducedMotion.matches ? 'stillInitial' : 'idle');
 })();
