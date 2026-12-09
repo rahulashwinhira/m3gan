@@ -25,24 +25,6 @@ a:focus-visible { outline: 2px solid currentColor; outline-offset: .3em; }
   background: #fbfbfb;
   color: #111;
 }
-.stage__rail {
-  position: absolute;
-  inset: 47% clamp(1.25rem, 6vw, 5rem) auto;
-  display: flex;
-  justify-content: space-between;
-  pointer-events: none;
-}
-.stage__rail::before, .stage__rail::after {
-  content: "";
-  width: clamp(1.5rem, 17vw, 14rem);
-  height: 1px;
-  background: #a5a5a1;
-  transform: scaleX(0);
-}
-.stage__rail::before { transform-origin: left; }
-.stage__rail::after { transform-origin: right; }
-.stage.is-transforming .stage__rail::before,
-.stage.is-transforming .stage__rail::after { animation: rail-sweep 2.4s ease-in-out both; }
 .figure {
   position: relative;
   z-index: 1;
@@ -68,10 +50,6 @@ a:focus-visible { outline: 2px solid currentColor; outline-offset: .3em; }
   0%, 100% { transform: translateY(0) scale(1); }
   35% { transform: translateY(-1%) scale(1.08); }
   72% { transform: translateY(-.6%) scale(1.06); }
-}
-@keyframes rail-sweep {
-  0%, 100% { transform: scaleX(0); }
-  30%, 70% { transform: scaleX(1); }
 }
 h1 {
   position: relative;
@@ -166,7 +144,5 @@ h1 {
   .scroll-cue { margin-top: .7rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .stage.is-transforming .figure,
-  .stage.is-transforming .stage__rail::before,
-  .stage.is-transforming .stage__rail::after { animation: none; }
+  .stage.is-transforming .figure { animation: none; }
 }
