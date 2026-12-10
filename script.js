@@ -6,8 +6,8 @@
   const animation = document.querySelector('#animation');
   const status = document.querySelector('#play-status');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const finalFrame = 'assets/morph/frame_101.webp?v=11';
-  const animationSource = 'assets/m3gan-autoplay.webp?v=15';
+  const finalFrame = 'assets/morph/frame_101.webp?v=17';
+  const animationSource = 'assets/m3gan-autoplay.webp?v=17';
   const animationDuration = 2424;
   let mode = 'loading-animation';
   let animationTimer = 0;
