@@ -76,7 +76,9 @@ h1 {
   letter-spacing: .16em;
   text-decoration: none;
   text-transform: uppercase;
+  transition: opacity .3s ease;
 }
+.has-js .stage:not(.is-complete) .scroll-cue { opacity: 0; visibility: hidden; }
 .scroll-cue:hover { color: #111; }
 .scroll-cue__arrow { font-size: 1rem; font-weight: 400; line-height: 1; }
 .sr-only {
@@ -149,4 +151,5 @@ h1 {
 }
 @media (prefers-reduced-motion: reduce) {
   .stage.is-transforming .figure { animation: none; }
+  .scroll-cue { transition: none; }
 }

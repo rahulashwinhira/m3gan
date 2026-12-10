@@ -9,8 +9,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=DM+Sans:wght@400;500;600&family=DM+Serif+Text:ital@0;1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=15">
-  <script src="script.js?v=15" defer></script>
+  <script>document.documentElement.classList.add('has-js');</script>
+  <link rel="stylesheet" href="style.css?v=16">
+  <script src="script.js?v=16" defer onerror="document.documentElement.classList.remove('has-js')"></script>
 </head>
 <body>
   <main>
@@ -21,7 +22,7 @@
           <img class="figure__image" id="animation" alt="" width="1080" height="1440" hidden>
           <video class="figure__image figure__video" id="morph" src="assets/m3gan-transformation.mp4?v=12" width="1080" height="1440" preload="none" muted playsinline aria-hidden="true" hidden></video>
         </div>
-        <h1 class="sr-only">M3GAN</h1>
+        <h1>M3GAN</h1>
         <a class="scroll-cue" href="#story"><span>Scroll to explore</span><span class="scroll-cue__arrow" aria-hidden="true">↓</span></a>
         <p class="sr-only" id="play-status" role="status" aria-live="polite"></p>
       </div>

@@ -18,6 +18,7 @@
     mode = 'finished';
     window.clearTimeout(animationTimer);
     stage.classList.remove('is-transforming');
+    stage.classList.add('is-complete');
     figure.setAttribute('aria-label', 'Lifelike M3GAN on the trophy base.');
     status.textContent = 'Transformation complete.';
     if (replaceWithStill) {
