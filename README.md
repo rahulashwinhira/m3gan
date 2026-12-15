@@ -16,8 +16,8 @@ Reduced-motion visitors see the final still without motion.
 The front of the animated base uses the same movie-style 3D lettering as the
 printable trophy.
 
-On desktop, the main site uses a color-reveal lens with an accent-color picker;
-photographs and the finished M3GAN reveal their natural colors. On phones and
+On desktop, the main site uses a rainbow color-reveal lens with an accent-color
+picker; photographs and the finished M3GAN reveal their natural colors. On phones and
 touch-first devices, photos appear in color while the text and opening M3GAN
 remain monochrome, and the lens is hidden.
 Other motion previews keep the same essay and can be opened with
