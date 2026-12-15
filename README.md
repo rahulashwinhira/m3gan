@@ -16,6 +16,11 @@ Reduced-motion visitors see the final still without motion.
 The front of the animated base uses the same movie-style 3D lettering as the
 printable trophy.
 
+Optional motion previews keep the same continuous essay. Try `?motion=depth`,
+`?motion=lens`, `?motion=vision`, `?motion=autonomy`, or `?motion=memory`.
+The regular address remains the original site. Preview behavior and styling
+are in `motion-preview.js` and `motion-preview.css`.
+
 ```html
 <!doctype html>
 <html lang="en">
