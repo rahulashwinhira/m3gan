@@ -140,39 +140,6 @@ body[data-motion="vision"] .vision-reveal .vision-window > img { filter: none; }
   }
 }
 @keyframes vision-rainbow-ring { to { transform: rotate(360deg); } }
-.vision-palette {
-  position: fixed;
-  top: max(.75rem, env(safe-area-inset-top));
-  right: max(.75rem, env(safe-area-inset-right));
-  z-index: 120;
-  display: flex;
-  align-items: center;
-  gap: .1rem;
-  padding: .35rem .45rem .35rem .8rem;
-  border: 1px solid rgba(255,255,255,.2);
-  border-radius: 999px;
-  background: rgba(23,23,23,.94);
-  color: #fff;
-  box-shadow: 0 6px 22px rgba(0,0,0,.15);
-  font: 500 .62rem/1.2 "DM Sans", Arial, sans-serif;
-}
-.vision-palette__label { display: grid; gap: .13rem; min-width: 3.6rem; text-transform: uppercase; letter-spacing: .08em; }
-.vision-palette__selected { color: #c7c7c7; font-size: .56rem; letter-spacing: .03em; }
-.vision-palette__swatch {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  padding: 0;
-  border: 1px solid transparent;
-  border-radius: 50%;
-  background: transparent;
-  cursor: pointer;
-}
-.vision-palette__swatch::before { content: ''; width: 19px; height: 19px; border-radius: 50%; background: var(--swatch-color); }
-.vision-palette__swatch[aria-pressed="true"] { border-color: #fff; }
-.vision-palette__swatch:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-
 /* A slow drift responds to the pointer without taking over the page. */
 body[data-motion="autonomy"] .story-image {
   transform: translate3d(var(--auto-x, 0px), var(--auto-y, 0px), 0) rotate(var(--auto-rotate, 0deg));
@@ -203,7 +170,7 @@ body[data-motion="memory"] .story__inner { position: relative; z-index: 1; }
   .memory-backdrop__viewport::after { background: rgba(9,9,9,.82); }
 }
 @media (max-width: 760px), (hover: none) and (pointer: coarse) {
-  .vision-reveal, .vision-reticle, .vision-palette { display: none !important; }
+  .vision-reveal, .vision-reticle { display: none !important; }
   body[data-motion="vision"] .vision-window > img { filter: none; }
   body[data-motion="vision"] .vision-window.is-hovered { transform: none; box-shadow: none; }
 }

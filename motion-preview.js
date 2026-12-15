@@ -220,49 +220,7 @@
     colorHero.addEventListener('load', syncHero);
     syncHero();
 
-    const colors = [
-      { name: 'Rainbow', value: '#ef3045', swatch: 'conic-gradient(#ff4f69, #ffc34d, #56d9a2, #5da8ff, #bd82ff, #ff4f69)' },
-      { name: 'Ruby', value: '#ef3045' },
-      { name: 'Coral', value: '#ff8a6b' },
-      { name: 'Gold', value: '#e8bd5a' },
-      { name: 'Teal', value: '#5ad1be' },
-      { name: 'Blue', value: '#75aaff' },
-      { name: 'Violet', value: '#c496ff' }
-    ];
-    const palette = document.createElement('div');
-    palette.className = 'vision-palette';
-    palette.setAttribute('role', 'group');
-    palette.setAttribute('aria-label', 'Choose reveal color');
-    const label = document.createElement('span');
-    label.className = 'vision-palette__label';
-    label.textContent = 'Color';
-    const selected = document.createElement('span');
-    selected.className = 'vision-palette__selected';
-    label.append(selected);
-    palette.append(label);
-    const swatches = colors.map(color => {
-      const swatch = document.createElement('button');
-      swatch.type = 'button';
-      swatch.className = 'vision-palette__swatch';
-      swatch.style.setProperty('--swatch-color', color.swatch || color.value);
-      swatch.setAttribute('aria-label', `${color.name} reveal color`);
-      swatch.title = color.name;
-      swatch.addEventListener('click', () => chooseColor(color.name));
-      palette.append(swatch);
-      return swatch;
-    });
-    document.body.append(palette);
-    function chooseColor(name) {
-      const color = colors.find(item => item.name === name) || colors[0];
-      document.documentElement.style.setProperty('--vision-accent', color.value);
-      document.body.dataset.visionColor = color.name === 'Rainbow' ? 'rainbow' : 'solid';
-      selected.textContent = color.name;
-      swatches.forEach((swatch, index) => swatch.setAttribute('aria-pressed', String(colors[index] === color)));
-      try { localStorage.setItem('m3gan-reveal-color-v2', color.name); } catch (_) {}
-    }
-    let savedColor;
-    try { savedColor = localStorage.getItem('m3gan-reveal-color-v2'); } catch (_) {}
-    chooseColor(savedColor || 'Rainbow');
+    document.body.dataset.visionColor = 'rainbow';
 
     const reticle = document.createElement('div');
     reticle.className = 'vision-reticle';

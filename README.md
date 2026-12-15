@@ -17,8 +17,7 @@ The front of the animated base uses the same movie-style 3D lettering as the
 printable trophy.
 
 On desktop, the rainbow lens magnifies text and reveals photographs and the
-finished M3GAN in their natural colors at their original size. An accent-color
-picker changes the text color. On phones and
+finished M3GAN in their natural colors at their original size. On phones and
 touch-first devices, photos appear in color while the text and opening M3GAN
 remain monochrome, and the lens is hidden.
 Other motion previews keep the same essay and can be opened with
