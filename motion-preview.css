@@ -94,7 +94,10 @@ body[data-motion="vision"] .vision-reveal .vision-window > img { filter: none; }
   width: 136px;
   height: 136px;
   margin: -68px 0 0 -68px;
+  border: 1px solid var(--vision-accent, #ef3045);
   border-radius: 50%;
+  box-shadow: 0 0 20px rgba(235,112,112,.28);
+  box-shadow: 0 0 20px color-mix(in srgb, var(--vision-accent, #ef3045) 28%, transparent);
   opacity: 0;
   pointer-events: none;
 }
@@ -161,11 +164,10 @@ body[data-motion="memory"] .story__inner { position: relative; z-index: 1; }
   body[data-motion="depth"] .story-image { transform: perspective(800px) translate3d(0, calc(var(--depth-rise, 0px) * .55), var(--depth-z, 0px)) rotateX(var(--depth-pitch, 0deg)) rotateY(var(--depth-yaw, 0deg)); }
   .memory-backdrop__viewport::after { background: rgba(9,9,9,.82); }
 }
-@media (max-width: 430px) {
-  .vision-palette { gap: 0; padding-left: .65rem; }
-  .vision-palette__label { min-width: 3rem; }
-  .vision-palette__swatch { width: 30px; height: 30px; }
-  .vision-palette__swatch::before { width: 17px; height: 17px; }
+@media (max-width: 760px), (hover: none) and (pointer: coarse) {
+  .vision-reveal, .vision-reticle, .vision-palette { display: none !important; }
+  body[data-motion="vision"] .vision-window > img { filter: none; }
+  body[data-motion="vision"] .vision-window.is-hovered { transform: none; box-shadow: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .motion-edge, body[data-motion] .motion-glow { transition: none; }

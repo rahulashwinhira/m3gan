@@ -138,6 +138,18 @@
 
   // The scan reveals the same page in color, including the title and essay.
   function vision() {
+    const phoneView = matchMedia('(max-width: 760px), (hover: none) and (pointer: coarse)');
+    if (phoneView.matches) {
+      const startOnDesktop = () => {
+        if (phoneView.matches) return;
+        if (phoneView.removeEventListener) phoneView.removeEventListener('change', startOnDesktop);
+        else phoneView.removeListener(startOnDesktop);
+        vision();
+      };
+      if (phoneView.addEventListener) phoneView.addEventListener('change', startOnDesktop);
+      else phoneView.addListener(startOnDesktop);
+      return;
+    }
     const main = document.querySelector('main');
     const stage = document.querySelector('#stage');
     const still = document.querySelector('#still');
@@ -255,6 +267,12 @@
     document.body.append(reticle);
     let point = null;
     function render() {
+      if (phoneView.matches) {
+        point = null;
+        reveal.classList.remove('is-visible');
+        reticle.classList.remove('is-visible');
+        return;
+      }
       page.style.width = `${document.documentElement.clientWidth}px`;
       page.style.transform = `translate3d(0, ${-scrollY}px, 0)`;
       const visible = Boolean(point);
