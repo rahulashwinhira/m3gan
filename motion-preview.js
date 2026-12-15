@@ -211,6 +211,7 @@
       const ready = finished && !still.hidden && still.complete && still.naturalWidth > 0 &&
         still.currentSrc.includes('frame_101.webp') && colorHero.complete && colorHero.naturalWidth > 0;
       copyFigure.classList.toggle('is-color-ready', ready);
+      copyStage.classList.toggle('is-color-ready', ready);
     }
     const heroObserver = new MutationObserver(syncHero);
     heroObserver.observe(stage, { attributes: true, attributeFilter: ['class'] });
@@ -267,6 +268,8 @@
     reticle.className = 'vision-reticle';
     reticle.setAttribute('aria-hidden', 'true');
     document.body.append(reticle);
+    const lensRadius = 68;
+    const magnification = 1.35;
     let point = null;
     function render() {
       if (phoneView.matches) {
@@ -276,12 +279,14 @@
         return;
       }
       page.style.width = `${document.documentElement.clientWidth}px`;
-      page.style.transform = `translate3d(0, ${-scrollY}px, 0)`;
       const visible = Boolean(point);
       reveal.classList.toggle('is-visible', visible);
       reticle.classList.toggle('is-visible', visible);
       if (!point) return;
-      reveal.style.clipPath = `circle(68px at ${point.x}px ${point.y}px)`;
+      const x = point.x * (1 - magnification);
+      const y = point.y - (point.y + scrollY) * magnification;
+      page.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${magnification})`;
+      reveal.style.clipPath = `circle(${lensRadius}px at ${point.x}px ${point.y}px)`;
       reticle.style.transform = `translate3d(${point.x}px, ${point.y}px, 0)`;
     }
     document.addEventListener('pointermove', event => {

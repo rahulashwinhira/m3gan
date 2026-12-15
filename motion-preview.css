@@ -77,11 +77,14 @@ body[data-motion="vision"] .vision-window.is-hovered {
   clip-path: circle(0 at 0 0);
 }
 .vision-reveal.is-visible { opacity: 1; }
-.vision-reveal__page { position: absolute; top: 0; left: 0; pointer-events: none; }
-.vision-reveal .stage { background: transparent; }
+.vision-reveal__page { position: absolute; top: 0; left: 0; transform-origin: 0 0; pointer-events: none; }
+/* Keep the opening animation visible until its color still is ready. */
+.vision-reveal .stage { visibility: hidden; }
+.vision-reveal .stage.is-color-ready { visibility: visible; }
 .vision-reveal .figure { visibility: hidden; }
 .vision-reveal .figure.is-color-ready { visibility: visible; }
 .vision-reveal .figure__image { filter: none; }
+.vision-reveal .site-footer { background: #0b0b0b; }
 body[data-motion="vision"] .vision-reveal .vision-window > img { filter: none; }
 .vision-reveal .stage h1, .vision-reveal .stage .scroll-cue,
 .vision-reveal .story :is(h2, h3, p, figcaption, li, a, span, em, strong),
@@ -111,11 +114,18 @@ body[data-motion="vision"] .vision-reveal .vision-window > img { filter: none; }
   margin: -68px 0 0 -68px;
   border: 1px solid #ef3045;
   border-radius: 50%;
-  box-shadow: 0 0 16px rgba(160,175,255,.2);
+  box-shadow: 0 8px 22px rgba(0,0,0,.18), 0 1px 4px rgba(0,0,0,.12), inset 0 0 10px rgba(255,255,255,.18), inset 0 -4px 8px rgba(104,133,194,.12);
   opacity: 0;
   pointer-events: none;
 }
 .vision-reticle.is-visible { opacity: 1; }
+.vision-reticle::after {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 32% 20%, rgba(255,255,255,.16), transparent 43%);
+}
 @supports ((-webkit-mask-image: radial-gradient(black, transparent)) or (mask-image: radial-gradient(black, transparent))) {
   .vision-reticle { border: 0; }
   .vision-reticle::before {

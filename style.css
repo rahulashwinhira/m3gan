@@ -58,7 +58,9 @@ a:focus-visible { outline: 2px solid currentColor; outline-offset: .3em; }
 h1 {
   position: relative;
   z-index: 1;
-  margin: .1em 0 0;
+  /* Give the tall letterforms room to take the lens color without clipping. */
+  margin: -.1em 0 -.2em;
+  padding: .2em 0;
   font-family: "Barlow Condensed", "Arial Narrow", Impact, sans-serif;
   font-size: clamp(5rem, 13vw, 11.5rem);
   font-weight: 800;
