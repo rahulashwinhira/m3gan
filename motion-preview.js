@@ -261,7 +261,7 @@
       reveal.classList.toggle('is-visible', visible);
       reticle.classList.toggle('is-visible', visible);
       if (!point) return;
-      reveal.style.clipPath = `circle(96px at ${point.x}px ${point.y}px)`;
+      reveal.style.clipPath = `circle(68px at ${point.x}px ${point.y}px)`;
       reticle.style.transform = `translate3d(${point.x}px, ${point.y}px, 0)`;
     }
     document.addEventListener('pointermove', event => {

@@ -91,9 +91,9 @@ body[data-motion="vision"] .vision-reveal .vision-window > img { filter: none; }
   top: 0;
   left: 0;
   z-index: 90;
-  width: 192px;
-  height: 192px;
-  margin: -96px 0 0 -96px;
+  width: 136px;
+  height: 136px;
+  margin: -68px 0 0 -68px;
   border-radius: 50%;
   opacity: 0;
   pointer-events: none;
