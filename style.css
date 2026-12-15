@@ -98,14 +98,13 @@ h1 {
   margin: 0 auto;
   padding: clamp(5rem, 10vw, 9rem) clamp(1.5rem, 7vw, 6rem) clamp(6rem, 12vw, 10rem);
 }
-.story__header { margin: 0 0 clamp(2.5rem, 5vw, 4rem); }
-.story h2 {
-  max-width: 14ch;
-  margin: 0;
-  font-family: "DM Serif Text", Georgia, serif;
-  font-size: clamp(3.15rem, 6.4vw, 5.8rem);
-  font-weight: 400;
-  line-height: 1.02;
+.story__header { margin: 0 0 clamp(1.6rem, 3.2vw, 2.4rem); }
+.story h2 { margin: 0; }
+.story h2, .story__section-title {
+  font-family: "DM Sans", Arial, sans-serif;
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 500;
+  line-height: 1.1;
   letter-spacing: -.035em;
 }
 .story__body {
@@ -119,11 +118,6 @@ h1 {
   clear: both;
   margin: 2.4em 0 .8em;
   padding-top: .3em;
-  font-family: "DM Sans", Arial, sans-serif;
-  font-size: clamp(2rem, 4vw, 3rem);
-  font-weight: 500;
-  line-height: 1.1;
-  letter-spacing: -.035em;
 }
 .story-image {
   clear: both;
@@ -173,7 +167,6 @@ h1 {
   .figure { width: min(110vw, 580px); }
   h1 { font-size: clamp(5rem, 20vw, 8rem); }
   .scroll-cue { margin-top: 1.3rem; }
-  .story h2 { max-width: 13ch; }
   .story__body { font-size: 1.06rem; line-height: 1.72; }
   .story-image { width: min(38%, 180px); }
   .story-image--left { margin-right: 1rem; }
