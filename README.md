@@ -16,6 +16,12 @@ Reduced-motion visitors see the final still without motion.
 The front of the animated base uses the same movie-style 3D lettering as the
 printable trophy.
 
+Five optional interaction studies share the same article and can be previewed
+with `?view=film`, `?view=files`, `?view=threads`, `?view=scenes`, and
+`?view=wall`. The normal address still shows the original site. Their behavior
+and styling live in `experiences.js` and `experiences.css`; the essay and
+sources remain in `index.html`.
+
 ```html
 <!doctype html>
 <html lang="en">
