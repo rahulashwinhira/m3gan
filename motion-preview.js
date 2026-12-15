@@ -269,7 +269,6 @@
     reticle.setAttribute('aria-hidden', 'true');
     document.body.append(reticle);
     const lensRadius = 68;
-    const magnification = 1.35;
     let point = null;
     function render() {
       if (phoneView.matches) {
@@ -283,6 +282,9 @@
       reveal.classList.toggle('is-visible', visible);
       reticle.classList.toggle('is-visible', visible);
       if (!point) return;
+      // Pictures reveal their color at their original size; text is magnified.
+      const underPointer = document.elementFromPoint(point.x, point.y);
+      const magnification = underPointer?.closest('.vision-window, #figure') ? 1 : 1.35;
       const x = point.x * (1 - magnification);
       const y = point.y - (point.y + scrollY) * magnification;
       page.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${magnification})`;
