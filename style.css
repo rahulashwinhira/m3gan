@@ -66,6 +66,8 @@ h1 {
   letter-spacing: -.035em;
 }
 .scroll-cue {
+  position: relative;
+  z-index: 2;
   display: inline-flex;
   align-items: center;
   gap: .65rem;

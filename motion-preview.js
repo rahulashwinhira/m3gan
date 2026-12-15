@@ -1,5 +1,5 @@
 (() => {
-  const mode = new URLSearchParams(location.search).get('motion');
+  const mode = new URLSearchParams(location.search).get('motion') || 'vision';
   if (!['depth', 'lens', 'vision', 'autonomy', 'memory'].includes(mode)) return;
   const story = document.querySelector('.story');
   if (!story) return;
@@ -136,56 +136,159 @@
     updateOnScroll(render);
   }
 
-  // 03: The moving scan reveals color inside the real photographs.
+  // The scan reveals the same page in color, including the title and essay.
   function vision() {
-    const images = [...story.querySelectorAll('.story-image a > img, .toy-comparison__image > img')];
-    for (const image of images) {
-      const windowEl = image.parentElement;
-      windowEl.classList.add('vision-window');
-      const copy = image.cloneNode();
-      copy.classList.add('vision-color');
-      copy.alt = '';
-      copy.setAttribute('aria-hidden', 'true');
-      copy.draggable = false;
-      const imageStyle = getComputedStyle(image);
-      copy.style.objectFit = imageStyle.objectFit;
-      copy.style.objectPosition = imageStyle.objectPosition;
-      windowEl.append(copy);
-      function position(event) {
-        const rect = windowEl.getBoundingClientRect();
-        windowEl.style.setProperty('--scan-x', `${event.clientX - rect.left}px`);
-        windowEl.style.setProperty('--scan-y', `${event.clientY - rect.top}px`);
-        windowEl.classList.add('is-scanning');
-      }
-      windowEl.addEventListener('pointermove', position, { passive: true });
-      windowEl.addEventListener('pointerdown', position, { passive: true });
-      windowEl.addEventListener('pointerleave', () => windowEl.classList.remove('is-scanning'));
-      windowEl.addEventListener('pointerup', event => { if (event.pointerType === 'touch') windowEl.classList.remove('is-scanning'); });
-      windowEl.addEventListener('pointercancel', () => windowEl.classList.remove('is-scanning'));
+    const main = document.querySelector('main');
+    const stage = document.querySelector('#stage');
+    const still = document.querySelector('#still');
+    if (!main || !stage || !still) return;
+    const imageLinks = [...story.querySelectorAll('.story-image a > img, .toy-comparison__image > img')]
+      .map(image => image.parentElement);
+    imageLinks.forEach(link => link.classList.add('vision-window'));
+
+    const reveal = document.createElement('div');
+    reveal.className = 'vision-reveal';
+    reveal.setAttribute('aria-hidden', 'true');
+    reveal.setAttribute('inert', '');
+    const page = document.createElement('div');
+    page.className = 'vision-reveal__page';
+    const copy = main.cloneNode(true);
+    const copyStage = copy.querySelector('#stage');
+    const copyFigure = copy.querySelector('#figure');
+    const colorHero = document.createElement('img');
+    colorHero.className = 'figure__image vision-hero-color';
+    colorHero.src = 'assets/m3gan-color-reveal.png';
+    colorHero.width = 1080;
+    colorHero.height = 1440;
+    colorHero.alt = '';
+    copyFigure.replaceChildren(colorHero);
+    copyStage.classList.remove('is-transforming');
+    copy.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
+    copy.querySelectorAll('img').forEach(image => { image.loading = 'eager'; });
+    const footer = document.querySelector('.site-footer');
+    page.append(copy);
+    if (footer) page.append(footer.cloneNode(true));
+    reveal.append(page);
+    document.body.append(reveal);
+
+    // Keep the duplicate image hover and the glow aligned with the real page.
+    const copies = [...copy.querySelectorAll('.vision-window')];
+    const mirror = new Map();
+    imageLinks.forEach((link, index) => {
+      const copyLink = copies[index];
+      if (!copyLink) return;
+      mirror.set(link, copyLink);
+      const hover = on => {
+        link.classList.toggle('is-hovered', on);
+        copyLink.classList.toggle('is-hovered', on);
+      };
+      link.addEventListener('pointerenter', event => { if (event.pointerType !== 'touch') hover(true); });
+      link.addEventListener('pointerleave', () => hover(false));
+      link.addEventListener('focus', () => hover(true));
+      link.addEventListener('blur', () => hover(false));
+    });
+    const classObserver = new MutationObserver(changes => changes.forEach(({ target }) => {
+      mirror.get(target)?.classList.toggle('is-glowing', target.classList.contains('is-glowing'));
+    }));
+    imageLinks.forEach(link => classObserver.observe(link, { attributes: true, attributeFilter: ['class'] }));
+
+    // Only show the color image when the existing spin and its final still finish.
+    function syncHero() {
+      const finished = stage.classList.contains('is-complete');
+      copyStage.classList.toggle('is-complete', finished);
+      const ready = finished && !still.hidden && still.complete && still.naturalWidth > 0 &&
+        still.currentSrc.includes('frame_101.webp') && colorHero.complete && colorHero.naturalWidth > 0;
+      copyFigure.classList.toggle('is-color-ready', ready);
     }
+    const heroObserver = new MutationObserver(syncHero);
+    heroObserver.observe(stage, { attributes: true, attributeFilter: ['class'] });
+    heroObserver.observe(still, { attributes: true, attributeFilter: ['hidden', 'src'] });
+    still.addEventListener('load', syncHero);
+    colorHero.addEventListener('load', syncHero);
+    syncHero();
+
+    const colors = [
+      { name: 'Ruby', value: '#ef3045' },
+      { name: 'Coral', value: '#ff8a6b' },
+      { name: 'Gold', value: '#e8bd5a' },
+      { name: 'Teal', value: '#5ad1be' },
+      { name: 'Blue', value: '#75aaff' },
+      { name: 'Violet', value: '#c496ff' }
+    ];
+    const palette = document.createElement('div');
+    palette.className = 'vision-palette';
+    palette.setAttribute('role', 'group');
+    palette.setAttribute('aria-label', 'Choose reveal color');
+    const label = document.createElement('span');
+    label.className = 'vision-palette__label';
+    label.textContent = 'Color';
+    const selected = document.createElement('span');
+    selected.className = 'vision-palette__selected';
+    label.append(selected);
+    palette.append(label);
+    const swatches = colors.map(color => {
+      const swatch = document.createElement('button');
+      swatch.type = 'button';
+      swatch.className = 'vision-palette__swatch';
+      swatch.style.setProperty('--swatch-color', color.value);
+      swatch.setAttribute('aria-label', `${color.name} reveal color`);
+      swatch.title = color.name;
+      swatch.addEventListener('click', () => chooseColor(color.name));
+      palette.append(swatch);
+      return swatch;
+    });
+    document.body.append(palette);
+    function chooseColor(name) {
+      const color = colors.find(item => item.name === name) || colors[0];
+      document.documentElement.style.setProperty('--vision-accent', color.value);
+      selected.textContent = color.name;
+      swatches.forEach((swatch, index) => swatch.setAttribute('aria-pressed', String(colors[index] === color)));
+      try { localStorage.setItem('m3gan-reveal-color', color.name); } catch (_) {}
+    }
+    let savedColor;
+    try { savedColor = localStorage.getItem('m3gan-reveal-color'); } catch (_) {}
+    chooseColor(savedColor || 'Ruby');
+
     const reticle = document.createElement('div');
     reticle.className = 'vision-reticle';
     reticle.setAttribute('aria-hidden', 'true');
     document.body.append(reticle);
-    let lastPoint = null;
-    function refreshReticle() {
-      if (!lastPoint) return;
-      const target = document.elementFromPoint(lastPoint.x, lastPoint.y);
-      const imageWindow = target?.closest('.vision-window');
-      reticle.classList.toggle('is-visible', Boolean(target && story.contains(target)));
-      reticle.classList.toggle('is-over-image', Boolean(imageWindow));
-      story.querySelectorAll('.vision-window.is-scanning').forEach(element => {
-        if (element !== imageWindow) element.classList.remove('is-scanning');
-      });
+    let point = null;
+    function render() {
+      page.style.width = `${document.documentElement.clientWidth}px`;
+      page.style.transform = `translate3d(0, ${-scrollY}px, 0)`;
+      const visible = Boolean(point);
+      reveal.classList.toggle('is-visible', visible);
+      reticle.classList.toggle('is-visible', visible);
+      if (!point) return;
+      reveal.style.clipPath = `circle(96px at ${point.x}px ${point.y}px)`;
+      reticle.style.transform = `translate3d(${point.x}px, ${point.y}px, 0)`;
     }
-    story.addEventListener('pointermove', event => {
-      if (event.pointerType === 'touch') return;
-      lastPoint = { x: event.clientX, y: event.clientY };
-      reticle.style.transform = `translate3d(${event.clientX}px, ${event.clientY}px, 0)`;
-      refreshReticle();
+    document.addEventListener('pointermove', event => {
+      if (event.pointerType === 'touch' && !event.buttons) return;
+      point = { x: event.clientX, y: event.clientY };
+      render();
     }, { passive: true });
-    story.addEventListener('pointerleave', () => { lastPoint = null; reticle.classList.remove('is-visible'); });
-    updateOnScroll(refreshReticle);
+    document.addEventListener('pointerleave', () => { point = null; render(); });
+    document.addEventListener('pointerdown', event => {
+      if (event.pointerType !== 'touch') return;
+      point = { x: event.clientX, y: event.clientY };
+      render();
+    }, { passive: true });
+    document.addEventListener('pointerup', event => {
+      if (event.pointerType === 'touch') { point = null; render(); }
+    }, { passive: true });
+    function followTouch(event) {
+      const touch = event.touches[0];
+      if (!touch) return;
+      point = { x: touch.clientX, y: touch.clientY };
+      render();
+    }
+    document.addEventListener('touchstart', followTouch, { passive: true });
+    document.addEventListener('touchmove', followTouch, { passive: true });
+    document.addEventListener('touchend', () => { point = null; render(); }, { passive: true });
+    document.addEventListener('touchcancel', () => { point = null; render(); }, { passive: true });
+    updateOnScroll(render);
   }
 
   // 04: The pictures develop a little independent movement as the story darkens.

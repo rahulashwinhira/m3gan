@@ -16,10 +16,12 @@ Reduced-motion visitors see the final still without motion.
 The front of the animated base uses the same movie-style 3D lettering as the
 printable trophy.
 
-Optional motion previews keep the same continuous essay. Try `?motion=depth`,
-`?motion=lens`, `?motion=vision`, `?motion=autonomy`, or `?motion=memory`.
-The regular address remains the original site. Preview behavior and styling
-are in `motion-preview.js` and `motion-preview.css`.
+The main site uses the color-reveal lens. Readers can choose an accent color in
+the corner; photographs and the finished M3GAN reveal their natural colors.
+Other motion previews keep the same essay and can be opened with
+`?motion=depth`, `?motion=lens`, `?motion=autonomy`, or `?motion=memory`.
+The interaction behavior and styling are in `motion-preview.js` and
+`motion-preview.css`.
 
 ```html
 <!doctype html>
