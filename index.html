@@ -9,8 +9,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=DM+Sans:wght@400;500;600&family=DM+Serif+Text:ital@0;1&display=swap" rel="stylesheet">
-  <script>document.documentElement.classList.add('has-js');</script>
-  <link rel="stylesheet" href="style.css?v=24">
+  <script>
+    document.documentElement.classList.add('has-js');
+    // Apply to the article and the lens copies, including before the animation loads.
+    for (const type of ['selectstart', 'copy', 'cut', 'dragstart', 'contextmenu']) {
+      document.addEventListener(type, event => {
+        if (event.target.isContentEditable || event.target.closest?.('input, textarea')) return;
+        event.preventDefault();
+      });
+    }
+  </script>
+  <link rel="stylesheet" href="style.css?v=25">
   <link rel="stylesheet" href="motion-preview.css?v=8">
   <script src="script.js?v=17" defer onerror="document.documentElement.classList.remove('has-js')"></script>
   <script src="motion-preview.js?v=8" defer></script>
@@ -178,6 +187,7 @@
     <a href="https://www.cgtrader.com/free-3d-print-models/games-toys/toy/m3gan-megan-ai-doll-collectible-printable">Original 3D model by fairblay96</a>
     <a href="https://shop.blumhouse.com/products/m3gan-outdoor-standee">M3GAN image by Blumhouse</a>
     <span><a href="https://www.flickr.com/photos/44124348109@N01/51863923028">“Digit Bot Bop,” Steve Jurvetson</a> · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a> · resized</span>
+    <span class="site-footer__credit">Made with the help of AI</span>
   </footer>
 </body>
 </html>

@@ -5,7 +5,15 @@
   font-family: "DM Sans", Arial, sans-serif;
 }
 * { box-sizing: border-box; }
-body { margin: 0; color: var(--paper); background: #0b0b0b; }
+body {
+  margin: 0;
+  color: var(--paper);
+  background: #0b0b0b;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+img, video, a { -webkit-user-drag: none; }
 a { color: inherit; text-underline-offset: .25em; }
 a:focus-visible { outline: 2px solid currentColor; outline-offset: .3em; }
 .journey {
@@ -243,6 +251,13 @@ h1 {
   padding: 2rem clamp(1.5rem, 7vw, 7rem);
   color: #aaa;
   font-size: .85rem;
+}
+.site-footer__credit {
+  flex-basis: 100%;
+  margin-top: .8rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid #333;
+  text-align: center;
 }
 @media (max-width: 760px) {
   .stage { height: max(100svh, 500px); min-height: 500px; padding-top: 4rem; }
